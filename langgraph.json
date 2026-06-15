@@ -1,0 +1,8 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "claims_adjudication": "./src/adjudication_api.py:graph"
+  },
+  "env": ".env",
+  "disable_persistence": true
+}
