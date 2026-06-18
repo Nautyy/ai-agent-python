@@ -81,6 +81,8 @@ def build_submission_from_dict(data: dict[str, Any]) -> ClaimSubmission:
         hospital_name=data.get("hospital_name"),
         simulate_component_failure=bool(data.get("simulate_component_failure", False)),
         pre_authorization_id=data.get("pre_authorization_id") or None,
+        claim_for=(str(data.get("claim_for")).strip().upper() if data.get("claim_for") else None),
+        patient_name=(str(data.get("patient_name")).strip() if data.get("patient_name") else None),
     )
 
 

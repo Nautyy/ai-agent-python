@@ -47,6 +47,8 @@ class ClaimSubmission(BaseModel):
     hospital_name: Optional[str] = None
     simulate_component_failure: bool = False
     pre_authorization_id: Optional[str] = None
+    claim_for: Optional[str] = None  # SELF | SPOUSE | CHILD | PARENT
+    patient_name: Optional[str] = None
 
 
 class LineItem(BaseModel):
@@ -139,6 +141,16 @@ class GatekeeperResult(BaseModel):
     unreadable_files: list[str] = Field(default_factory=list)
     patient_names_found: list[str] = Field(default_factory=list)
     used_llm: bool = False
+
+
+class SubmissionValidationResult(BaseModel):
+    passed: bool
+    message: str = ""
+    rejection_reasons: list[str] = Field(default_factory=list)
+    submitted_treatment_date: Optional[str] = None
+    document_dates: list[str] = Field(default_factory=list)
+    submitted_hospital_name: Optional[str] = None
+    document_hospital_names: list[str] = Field(default_factory=list)
 
 
 class PolicyEvaluationResult(BaseModel):

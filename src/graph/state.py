@@ -24,6 +24,7 @@ class NodeName(str, Enum):
     OCR = "ocr_agent"
     GATEKEEPER = "gatekeeper_agent"
     EXTRACTION = "extraction_agent"
+    SUBMISSION_VALIDATOR = "submission_validator"
     POLICY = "policy_engine"
     DECISION = "decision_consolidator"
     FORMAT = "format_response"

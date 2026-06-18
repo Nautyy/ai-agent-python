@@ -22,6 +22,33 @@ def test_prefilled_content_summary_skips_ocr():
     assert "pre-filled" in logs[0]
 
 
+def test_vision_ocr_marks_unreadable_quality():
+    from unittest.mock import MagicMock, patch
+
+    doc = ClaimDocument(
+        file_id="F1",
+        file_name="bill.jpg",
+        actual_type="PHARMACY_BILL",
+        mime_type="image/jpeg",
+        file_content_base64="ZmFrZQ==",
+    )
+
+    mock_response = MagicMock()
+    mock_response.content = "UNREADABLE"
+
+    with patch("llm.client.get_chat_model") as mock_get_model:
+        mock_llm = MagicMock()
+        mock_llm.invoke.return_value = mock_response
+        mock_get_model.return_value = mock_llm
+
+        updated, logs, degraded = run_ocr_on_documents([doc])
+
+    assert updated[0].quality == "UNREADABLE"
+    assert updated[0].content_source == "groq_vision"
+    assert degraded
+    assert any("UNREADABLE" in log for log in logs)
+
+
 def test_text_file_decode():
     text = "Patient: Test User"
     encoded = base64.b64encode(text.encode()).decode()

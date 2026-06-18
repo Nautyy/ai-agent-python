@@ -40,15 +40,14 @@ def extract_document_text(doc: ClaimDocument) -> tuple[str, Optional[str], str]:
         return "", None, "skipped"
 
     mime = (doc.mime_type or "").lower()
-    name = (doc.file_name or "").lower()
 
-    if mime.startswith("text/") or name.endswith(".txt"):
+    if mime.startswith("text/"):
         try:
             return decode_text_file(doc.file_content_base64), None, "text_decode"
         except Exception as exc:
             return "", str(exc), "text_decode"
 
-    if mime == "application/pdf" or name.endswith(".pdf"):
+    if mime == "application/pdf":
         text, err = extract_pdf_text(doc.file_content_base64)
         return text, err, "pypdf"
 
@@ -118,6 +117,12 @@ def run_ocr_on_documents(documents: list[ClaimDocument]) -> tuple[list[ClaimDocu
                 doc.model_copy(update={"content_summary": text, "content_source": method})
             )
             logs.append(f"{doc.file_id}: OCR via {method} ({len(text)} chars)")
+        elif doc.file_content_base64 and method == "groq_vision":
+            updated.append(
+                doc.model_copy(update={"content_source": "groq_vision", "quality": "UNREADABLE"})
+            )
+            degraded = True
+            logs.append(f"{doc.file_id}: vision OCR marked UNREADABLE")
         else:
             updated.append(doc)
             logs.append(f"{doc.file_id}: no content extracted")

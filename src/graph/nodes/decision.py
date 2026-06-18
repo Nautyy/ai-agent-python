@@ -63,6 +63,8 @@ def decision_consolidator(state: ClaimGraphState) -> dict:
         "reason": reason,
         "confidence_score": round(confidence, 2),
         "rejection_reasons": policy.rejection_reasons,
+        "line_item_decisions": policy.line_item_decisions,
+        "financial_breakdown": policy.financial_breakdown,
         **append_trace(
             NodeName.DECISION.value,
             decision.value,

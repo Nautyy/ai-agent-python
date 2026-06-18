@@ -11,7 +11,8 @@ from graph.nodes.gatekeeper import gatekeeper_agent
 from graph.nodes.ingest import ingest_submission
 from graph.nodes.ocr import ocr_agent
 from graph.nodes.policy import policy_engine
-from graph.routing import route_after_gatekeeper
+from graph.nodes.submission_validator import submission_validator
+from graph.routing import route_after_gatekeeper, route_after_submission_validator
 from graph.state import ClaimGraphState, NodeName
 
 
@@ -21,7 +22,9 @@ def build_public_graph():
 
     ingest_submission → ocr_agent → gatekeeper_agent
           ├─ (fail) ──────────────────────→ decision_consolidator → format_response
-          └─ (pass) → extraction_agent → policy_engine → decision_consolidator → format_response
+          └─ (pass) → extraction_agent → submission_validator
+                ├─ (fail) ──────────────→ decision_consolidator → format_response
+                └─ (pass) → policy_engine → decision_consolidator → format_response
     """
     graph = StateGraph(ClaimGraphState)
 
@@ -29,6 +32,7 @@ def build_public_graph():
     graph.add_node(NodeName.OCR.value, ocr_agent)
     graph.add_node(NodeName.GATEKEEPER.value, gatekeeper_agent)
     graph.add_node(NodeName.EXTRACTION.value, extraction_agent)
+    graph.add_node(NodeName.SUBMISSION_VALIDATOR.value, submission_validator)
     graph.add_node(NodeName.POLICY.value, policy_engine)
     graph.add_node(NodeName.DECISION.value, decision_consolidator)
     graph.add_node(NodeName.FORMAT.value, format_response)
@@ -44,7 +48,15 @@ def build_public_graph():
             NodeName.DECISION.value: NodeName.DECISION.value,
         },
     )
-    graph.add_edge(NodeName.EXTRACTION.value, NodeName.POLICY.value)
+    graph.add_edge(NodeName.EXTRACTION.value, NodeName.SUBMISSION_VALIDATOR.value)
+    graph.add_conditional_edges(
+        NodeName.SUBMISSION_VALIDATOR.value,
+        route_after_submission_validator,
+        {
+            NodeName.POLICY.value: NodeName.POLICY.value,
+            NodeName.DECISION.value: NodeName.DECISION.value,
+        },
+    )
     graph.add_edge(NodeName.POLICY.value, NodeName.DECISION.value)
     graph.add_edge(NodeName.DECISION.value, NodeName.FORMAT.value)
     graph.add_edge(NodeName.FORMAT.value, END)
